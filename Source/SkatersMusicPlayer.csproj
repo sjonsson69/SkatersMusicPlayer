@@ -262,6 +262,10 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
+    <None Include="SkaterMusicPlayer Manual.docx" />
+    <None Include="SkaterMusicPlayer Manual.pdf">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Include="SkatersMusicPlayer.version" />
   </ItemGroup>
   <ItemGroup>
