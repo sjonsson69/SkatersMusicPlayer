@@ -1004,7 +1004,8 @@ namespace SkatersMusicPlayer
         private void uppdateringFinnsToolStripMenuItem_Click(object sender, EventArgs e)
         {
             logger.Trace("UppdateringFinnsToolStripMenuItem_Click");
-            System.Diagnostics.Process.Start("https://www.skatesweden.se/tavling/att-arrangera-tavling/programvaror/skaters-music-player");
+            // On .NET Core/5+ UseShellExecute defaults to false, so it must be set to open a URL in the browser
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://www.skatesweden.se/tavling/att-arrangera-tavling/programvaror/skaters-music-player") { UseShellExecute = true });
         }
     }
 }

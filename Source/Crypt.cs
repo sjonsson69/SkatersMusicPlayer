@@ -22,7 +22,7 @@ namespace Crypt
             byte[] u8_Salt = new byte[] { 0x26, 0x19, 0x81, 0x4E, 0xA0, 0x6D, 0x95, 0x34, 0x26, 0x75, 0x64, 0x05, 0xF6 };
             PasswordDeriveBytes i_Pass = new PasswordDeriveBytes(s_Password, u8_Salt);
 
-            Rijndael i_Alg = Rijndael.Create();
+            Aes i_Alg = Aes.Create();
             i_Alg.Key = i_Pass.GetBytes(32);
             i_Alg.IV = i_Pass.GetBytes(16);
 

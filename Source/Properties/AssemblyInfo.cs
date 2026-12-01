@@ -35,3 +35,6 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyVersion("2026.2.*")]
 [assembly: NeutralResourcesLanguage("en")]
 [assembly: AssemblyFileVersion("2026.2.0.0")]
+
+// Required on .NET 5+ since GenerateAssemblyInfo is disabled
+[assembly: System.Runtime.Versioning.SupportedOSPlatform("windows")]
