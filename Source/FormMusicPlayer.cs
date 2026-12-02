@@ -1047,7 +1047,8 @@ namespace SkatersMusicPlayer
         private void manualToolStripMenuItem_Click(object sender, EventArgs e)
         {
             logger.Trace("ManualToolStripMenuItem_Click");
-            _ = System.Diagnostics.Process.Start(@".\SkaterMusicPlayer Manual.pdf");
+            string manual = System.IO.Path.Combine(AppContext.BaseDirectory, "SkatersMusicPlayer Manual.pdf");
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(manual) { UseShellExecute = true });
         }
 
         private static async Task<bool> IsUrlReachableAsync(HttpClient client, string url)

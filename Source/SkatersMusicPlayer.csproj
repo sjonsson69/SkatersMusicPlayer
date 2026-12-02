@@ -36,7 +36,7 @@
     <None Update="NLog.config">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="SkaterMusicPlayer Manual.pdf">
+    <None Update="SkatersMusicPlayer Manual.pdf">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
