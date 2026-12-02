@@ -2,10 +2,12 @@
 using NAudio.Wave.SampleProviders;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Net.Http;
 using System.Reflection;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace SkatersMusicPlayer
@@ -46,28 +48,29 @@ namespace SkatersMusicPlayer
             uppdateringFinnsToolStripMenuItem.Visible = false;
             string result = string.Empty;
 
-            //Check for latest version from skatesweden 
+            //Check for latest version from skatesweden via short.io to not be sensible to changes on skatesweden.se.If short.io is down, we will try to get version from webbplatsen.net or google sites.
             try
             {
                 using (HttpClient client = new HttpClient())
                 {
                     //Set user agent since skatesweden.se blocks requests without user agent
                     client.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3");
+                    //Set timeout to 5 seconds
+                    client.Timeout = TimeSpan.FromSeconds(5);
 
                     //Try to load versioninfo
-                    string tempresult = client.GetStringAsync("https://www.skatesweden.se/tavling/att-arrangera-tavling/programvaror/skaters-music-player/").Result;
+                    string tempresult = client.GetStringAsync("https://skatesweden.s.gy/SMP").Result;
                     //Find Body (we don't want to find version in Meta data)
                     int i = tempresult.IndexOf("<body");
+                    if (i < 0) throw new Exception("Body tag not found");
                     tempresult = tempresult.Substring(i);
 
-                    //Find FSManager2SportTA (So we check the right program version)
-                    i = tempresult.IndexOf("Skaters Music Player");
-                    tempresult = tempresult.Substring(i);
-
-                    //Find text "Senaste version: "
+                    //Find text "Senaste version "
                     i = tempresult.IndexOf("Senaste version: ");
+                    if (i < 0) throw new Exception("Text for Senaste version not found");
                     tempresult = tempresult.Substring(i + 17, 1000);
                     i = tempresult.IndexOf("<");
+                    if (i < 0) throw new Exception("tag not found");
                     result = tempresult.Substring(0, i);
                 }
             }
@@ -76,6 +79,39 @@ namespace SkatersMusicPlayer
                 //Do nothing if we can't check version
             }
 
+            //Check for latest version from skatesweden if we didn't get it from short.io
+            if (result == string.Empty)
+            {
+                try
+                {
+                    using (HttpClient client = new HttpClient())
+                    {
+                        //Set user agent since skatesweden.se blocks requests without user agent
+                        client.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3");
+
+                        //Try to load versioninfo
+                        string tempresult = client.GetStringAsync("https://www.skatesweden.se/tavling/att-arrangera-tavling/programvaror/skaters-music-player/").Result;
+                        //Find Body (we don't want to find version in Meta data)
+                        int i = tempresult.IndexOf("<body");
+                        if (i < 0) throw new Exception("Body tag not found");
+                        tempresult = tempresult.Substring(i);
+
+                        //Find text "Senaste version "
+                        i = tempresult.IndexOf("Senaste version: ");
+                        if (i < 0) throw new Exception("Text for Senaste version not found");
+                        tempresult = tempresult.Substring(i + 17, 1000);
+                        i = tempresult.IndexOf("<");
+                        if (i < 0) throw new Exception("tag not found");
+                        result = tempresult.Substring(0, i);
+                    }
+                }
+                catch (Exception)
+                {
+                    //Do nothing if we can't check version
+                }
+            }
+
+            //Check for latest version from webbplatsen if we didn't get it from skatesweden.se
             if (result == string.Empty)
             {
                 //Check for latest version
@@ -1004,8 +1040,88 @@ namespace SkatersMusicPlayer
         private void uppdateringFinnsToolStripMenuItem_Click(object sender, EventArgs e)
         {
             logger.Trace("UppdateringFinnsToolStripMenuItem_Click");
-            // On .NET Core/5+ UseShellExecute defaults to false, so it must be set to open a URL in the browser
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://www.skatesweden.se/tavling/att-arrangera-tavling/programvaror/skaters-music-player") { UseShellExecute = true });
+            // Call the menuitem for homepage, which will try to open the first reachable URL in the browser
+            homepageToolStripMenuItem_Click(sender, e);
+        }
+
+        private void manualToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            logger.Trace("ManualToolStripMenuItem_Click");
+            _ = System.Diagnostics.Process.Start(@".\SkaterMusicPlayer Manual.pdf");
+        }
+
+        private static async Task<bool> IsUrlReachableAsync(HttpClient client, string url)
+        {
+            try
+            {
+                // Send a HEAD request to check availability without downloading page body
+                using (HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Head, url))
+                {
+                    using (HttpResponseMessage response = await client.SendAsync(request))
+                    {
+                        return response.IsSuccessStatusCode;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // Catches DNS resolution errors, connection timeouts, network failures, etc.
+                return false;
+            }
+        }
+
+        private void OpenUrlInBrowser(string url)
+        {
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo
+                {
+                    FileName = url,
+                    UseShellExecute = true
+                };
+                Process.Start(psi);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Kunde inte öppna webbläsaren: {ex.Message}", "Fel", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private async void homepageToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            logger.Trace("homepageToolStripMenuItem_Click");
+
+            // Define the fallback list of URLs in priority order
+            string[] urls = new string[]
+            {
+                "https://www.skatesweden.se/tavling/att-arrangera-tavling/programvaror/skaters-music-player",
+                "https://skatesweden.s.gy/SMP",
+                "https://skatesweden.se"
+            };
+
+            bool pageOpened = false;
+
+            using (HttpClient client = new HttpClient())
+            {
+                // Set a brief timeout so the user isn't stuck waiting if a server is down
+                client.Timeout = TimeSpan.FromSeconds(5);
+
+                foreach (string url in urls)
+                {
+                    if (await IsUrlReachableAsync(client, url))
+                    {
+                        OpenUrlInBrowser(url);
+                        pageOpened = true;
+                        break; // Stop checking further URLs once a working one is found
+                    }
+                }
+            }
+
+            if (!pageOpened)
+            {
+                MessageBox.Show("Ingen av de angivna servrarna eller sidorna är tillgängliga.\nKontrollera din internetanslutning och försök igen senare.\nEller starta en webbläsare manuellt och gå till skatesweden.se", "Fel", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
         }
     }
 }
