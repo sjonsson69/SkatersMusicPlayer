@@ -785,12 +785,18 @@ namespace SkatersMusicPlayer
         // Value: List<string> of segments
         
         { "Singelåkning/Senior Damer", new List<string> { "Short Program", "Free Skating" } },
+        { "Singelåkning/Senior Damer Kortprogram", new List<string> { "Short Program" } },
         { "Singelåkning/Senior Herrar", new List<string> { "Short Program", "Free Skating" } },
+        { "Singelåkning/Senior Herrar Kortprogram", new List<string> { "Short Program" } },
         { "Singelåkning/Senior Nationell Damer", new List<string> { "Short Program", "Free Skating" } },
         { "Singelåkning/Junior Damer", new List<string> { "Short Program", "Free Skating" } },
+        { "Singelåkning/Junior Damer Kortprogram", new List<string> { "Short Program" } },
         { "Singelåkning/Junior Herrar", new List<string> { "Short Program", "Free Skating" } },
+        { "Singelåkning/Junior Herrar Kortprogram", new List<string> { "Short Program" } },
         { "Singelåkning/Ungdom 16 Flickor", new List<string> { "Short Program", "Free Skating" } },
+        { "Singelåkning/Ungdom 16 Flickor Kortprogram", new List<string> { "Short Program" } },
         { "Singelåkning/Ungdom 16 Pojkar", new List<string> { "Short Program", "Free Skating" } },
+        { "Singelåkning/Ungdom 16 Pojkar Kortprogram", new List<string> { "Short Program" } },
         { "Singelåkning/Ungdom 13 Flickor", new List<string> { "Short Program", "Free Skating" } },
         { "Singelåkning/Ungdom 13 Pojkar", new List<string> { "Short Program", "Free Skating" } },
         { "Paråkning/Senior", new List<string> { "Short Program", "Free Skating" } },
