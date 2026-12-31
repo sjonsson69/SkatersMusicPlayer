@@ -797,18 +797,42 @@ namespace SkatersMusicPlayer
         { "Paråkning/Junior", new List<string> { "Short Program", "Free Skating" } },
         { "Paråkning/Advanced Novice", new List<string> { "Short Program", "Free Skating" } },
         { "Isdans/Senior", new List<string> { "Rhythm Dance","Free Dance" } },
+        { "Isdans/Senior Fridans", new List<string> { "Free Dance" } },
+        { "Isdans/Senior Rytmisk dans", new List<string> { "Rhythm Dance" } },
         { "Isdans/Junior", new List<string> { "Rhythm Dance","Free Dance" } },
+        { "Isdans/Junior Fridans", new List<string> { "Free Dance" } },
+        { "Isdans/Junior Rytmisk dans", new List<string> { "Rhythm Dance" } },
         { "Isdans/Advanced Novice", new List<string> { "Pattern Dance 1","Pattern Dance 2","Free Dance" } },
+        { "Isdans/Advanced Novice Fridans", new List<string> { "Free Dance" } },
+        { "Isdans/Advanced Novice Mönsterdans", new List<string> { "Pattern Dance 1" } },
         { "Isdans/Intermediate Novice", new List<string> { "Pattern Dance 1","Pattern Dance 2","Free Dance" } },
+        { "Isdans/Intermediate Novice Fridans", new List<string> { "Free Dance" } },
+        { "Isdans/Intermediate Novice Mönsterdans", new List<string> { "Pattern Dance 1" } },
         { "Isdans/Basic Novice", new List<string> { "Pattern Dance 1","Pattern Dance 2","Free Dance" } },
+        { "Isdans/Basic Novice Fridans", new List<string> { "Free Dance" } },
+        { "Isdans/Basic Novice Mönsterdans", new List<string> { "Pattern Dance 1" } },
         { "Isdans/Juvenile", new List<string> { "Pattern Dance 1","Free Dance" } },
+        { "Isdans/Juvenile Fridans", new List<string> { "Free Dance" } },
+        { "Isdans/Juvenile Mönsterdans", new List<string> { "Pattern Dance 1" } },
         { "Isdans/Vit", new List<string> { "Free Dance" } },
         { "Soloisdans/Senior", new List<string> { "Rhythm Dance","Free Dance" } },
+        { "Soloisdans/Senior Fridans", new List<string> { "Free Dance" } },
+        { "Soloisdans/Senior Rytmisk dans", new List<string> { "Rhythm Dance" } },
         { "Soloisdans/Junior", new List<string> { "Rhythm Dance","Free Dance" } },
+        { "Soloisdans/Junior Fridans", new List<string> { "Free Dance" } },
+        { "Soloisdans/Junior Rytmisk dans", new List<string> { "Rhythm Dance" } },
         { "Soloisdans/Advanced Novice", new List<string> { "Pattern Dance 1","Pattern Dance 2","Free Dance" } },
+        { "Soloisdans/Advanced Novice Fridans", new List<string> { "Free Dance" } },
+        { "Soloisdans/Advanced Novice Mönsterdans", new List<string> { "Pattern Dance 1" } },
         { "Soloisdans/Intermediate Novice", new List<string> { "Pattern Dance 1","Pattern Dance 2","Free Dance" } },
+        { "Soloisdans/Intermediate Novice Fridans", new List<string> { "Free Dance" } },
+        { "Soloisdans/Intermediate Novice Mönsterdans", new List<string> { "Pattern Dance 1" } },
         { "Soloisdans/Basic Novice", new List<string> { "Pattern Dance 1","Pattern Dance 2","Free Dance" } },
+        { "Soloisdans/Basic Novice Fridans", new List<string> { "Free Dance" } },
+        { "Soloisdans/Basic Novice Mönsterdans", new List<string> { "Pattern Dance 1" } },
         { "Soloisdans/Juvenile", new List<string> { "Pattern Dance 1","Free Dance" } },
+        { "Soloisdans/Juvenile Fridans", new List<string> { "Free Dance" } },
+        { "Soloisdans/Juvenile Mönsterdans", new List<string> { "Pattern Dance 1" } },
         { "Soloisdans/Vit", new List<string> { "Free Dance" } },
         { "Synkroniserad konståkning/Senior Elite 12", new List<string> { "Short Program","Free Skating" } },
         { "Synkroniserad konståkning/Senior", new List<string> { "Short Program","Free Skating" } },
@@ -1559,9 +1583,9 @@ namespace SkatersMusicPlayer
                         {// We have a match
                             string SearchFile = fiArray[0].FullName;
                             // Make the path relative if possible.
-                            if (SearchFile.Substring(0, Application.StartupPath.Length) == Application.StartupPath)
+                            if (SearchFile.StartsWith(Path.GetFullPath(Application.StartupPath), StringComparison.Ordinal))
                             {// Remove startpath
-                                SearchFile = SearchFile.Substring(Application.StartupPath.Length + 1);  //Also remove the backslash from path
+                                SearchFile = SearchFile.Substring(Application.StartupPath.Length);
                             }
                             string MD5 = verifyMusicFile(SearchFile);
                             if (string.IsNullOrEmpty(MD5))
@@ -1646,7 +1670,7 @@ namespace SkatersMusicPlayer
         {
             try
             {
-                string extractPath = Application.StartupPath + @"\" + Properties.Resources.PARTICIPANT_MUSIC_DIRECTORY;
+                string extractPath = Path.GetFullPath(Path.Join(Application.StartupPath, Properties.Resources.PARTICIPANT_MUSIC_DIRECTORY));
 
                 // Create directory if it doesn't exist
                 new DirectoryInfo(extractPath).Create();
