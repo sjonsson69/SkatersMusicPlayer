@@ -64,11 +64,7 @@ namespace SkatersMusicPlayer
                     try
                     {
                         // Make the path relative if possible.
-                        if (openFileDialog1.FileName.Length > Application.StartupPath.Length
-                            && openFileDialog1.FileName.Substring(0, Application.StartupPath.Length) == Application.StartupPath)
-                        {// Remove startpath
-                            openFileDialog1.FileName = openFileDialog1.FileName.Substring(Application.StartupPath.Length + 1);  //Also remove the backslash from path
-                        }
+                        openFileDialog1.FileName = formMusicPlayer.makeRelativeToProgramFolder(openFileDialog1.FileName);
 
                         // Calculate MD5 for musicfile to verify that no other participant already has this file
                         string MD5 = formMusicPlayer.getMD5HashFromFile(openFileDialog1.FileName);

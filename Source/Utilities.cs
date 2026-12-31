@@ -1589,10 +1589,7 @@ namespace SkatersMusicPlayer
                         {// We have a match
                             string SearchFile = fiArray[0].FullName;
                             // Make the path relative if possible.
-                            if (SearchFile.StartsWith(Path.GetFullPath(Application.StartupPath), StringComparison.Ordinal))
-                            {// Remove startpath
-                                SearchFile = SearchFile.Substring(Application.StartupPath.Length);
-                            }
+                            SearchFile = formMusicPlayer.makeRelativeToProgramFolder(SearchFile);
                             string MD5 = verifyMusicFile(SearchFile);
                             if (string.IsNullOrEmpty(MD5))
                             {
@@ -1713,6 +1710,15 @@ namespace SkatersMusicPlayer
             }
 
             return NumberOfFiles;
+        }
+
+        // Return the path relative to the program folder if the file is inside it, otherwise the full path
+        internal static string makeRelativeToProgramFolder(string fullPath)
+        {
+            string relative = Path.GetRelativePath(AppContext.BaseDirectory, fullPath);
+            if (relative.StartsWith("..") || Path.IsPathRooted(relative))
+                return fullPath;
+            return relative;
         }
 
     }

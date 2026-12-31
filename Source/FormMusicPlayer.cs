@@ -46,96 +46,8 @@ namespace SkatersMusicPlayer
 
             //Disable version update menu item by default
             uppdateringFinnsToolStripMenuItem.Visible = false;
-            string result = string.Empty;
-
-            //Check for latest version from skatesweden via short.io to not be sensible to changes on skatesweden.se.If short.io is down, we will try to get version from webbplatsen.net or google sites.
-            try
-            {
-                using (HttpClient client = new HttpClient())
-                {
-                    //Set user agent since skatesweden.se blocks requests without user agent
-                    client.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3");
-                    //Set timeout to 5 seconds
-                    client.Timeout = TimeSpan.FromSeconds(5);
-
-                    //Try to load versioninfo
-                    string tempresult = client.GetStringAsync("https://skatesweden.s.gy/SMP").Result;
-                    //Find Body (we don't want to find version in Meta data)
-                    int i = tempresult.IndexOf("<body");
-                    if (i < 0) throw new Exception("Body tag not found");
-                    tempresult = tempresult.Substring(i);
-
-                    //Find text "Senaste version "
-                    i = tempresult.IndexOf("Senaste version: ");
-                    if (i < 0) throw new Exception("Text for Senaste version not found");
-                    tempresult = tempresult.Substring(i + 17, 1000);
-                    i = tempresult.IndexOf("<");
-                    if (i < 0) throw new Exception("tag not found");
-                    result = tempresult.Substring(0, i);
-                }
-            }
-            catch (Exception)
-            {
-                //Do nothing if we can't check version
-            }
-
-            //Check for latest version from skatesweden if we didn't get it from short.io
-            if (result == string.Empty)
-            {
-                try
-                {
-                    using (HttpClient client = new HttpClient())
-                    {
-                        //Set user agent since skatesweden.se blocks requests without user agent
-                        client.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3");
-
-                        //Try to load versioninfo
-                        string tempresult = client.GetStringAsync("https://www.skatesweden.se/tavling/att-arrangera-tavling/programvaror/skaters-music-player/").Result;
-                        //Find Body (we don't want to find version in Meta data)
-                        int i = tempresult.IndexOf("<body");
-                        if (i < 0) throw new Exception("Body tag not found");
-                        tempresult = tempresult.Substring(i);
-
-                        //Find text "Senaste version "
-                        i = tempresult.IndexOf("Senaste version: ");
-                        if (i < 0) throw new Exception("Text for Senaste version not found");
-                        tempresult = tempresult.Substring(i + 17, 1000);
-                        i = tempresult.IndexOf("<");
-                        if (i < 0) throw new Exception("tag not found");
-                        result = tempresult.Substring(0, i);
-                    }
-                }
-                catch (Exception)
-                {
-                    //Do nothing if we can't check version
-                }
-            }
-
-            //Check for latest version from webbplatsen if we didn't get it from skatesweden.se
-            if (result == string.Empty)
-            {
-                //Check for latest version
-                try
-                {
-                    using (HttpClient client = new HttpClient())
-                    {
-                        //Try to load versioninfo
-                        result = client.GetStringAsync("https://skate.webbplatsen.net/program/SkatersMusicPlayer.version").Result;
-                    }
-                }
-                catch (Exception)
-                {
-                    //Do nothing if we can't check version
-                }
-            }
-
-            if (result != string.Empty)
-            {
-                //Check version against current version and show/don't show menuitem for upgrade
-                string assemblyVersion = Assembly.GetExecutingAssembly().GetName().Version.ToString();
-                uppdateringFinnsToolStripMenuItem.Visible = (assemblyVersion.CompareTo(result) < 0);
-            }
-
+            // Check for a new version after the window is shown, so a slow network never delays startup
+            this.Shown += async (sender, e) => await checkForNewVersionAsync();
 
             loadSettings();
             loadBreakAndWarmupMusic();
@@ -143,6 +55,71 @@ namespace SkatersMusicPlayer
             loadJsonFile();
         }
 
+        private const string BrowserUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3";
+
+        // Check skatesweden (via short link, then directly) and webbplatsen for the latest version.
+        // Runs after the window is shown; every request has a 5 second timeout.
+        private async Task checkForNewVersionAsync()
+        {
+            string result = null;
+            try
+            {
+                using (HttpClient client = new HttpClient())
+                {
+                    //Set user agent since skatesweden.se blocks requests without user agent
+                    client.DefaultRequestHeaders.Add("User-Agent", BrowserUserAgent);
+                    client.Timeout = TimeSpan.FromSeconds(5);
+
+                    result = await getVersionFromPageAsync(client, "https://skatesweden.s.gy/SMP")
+                          ?? await getVersionFromPageAsync(client, "https://www.skatesweden.se/tavling/att-arrangera-tavling/programvaror/skaters-music-player/")
+                          ?? await getStringOrNullAsync(client, "https://skate.webbplatsen.net/program/SkatersMusicPlayer.version");
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.Debug(ex, "Version check failed");
+            }
+
+            // Compare as version numbers, not as text ("2027.1.10000" must be newer than "2027.1.9999")
+            if (result != null && Version.TryParse(result.Trim(), out Version latest))
+            {
+                Version current = Assembly.GetExecutingAssembly().GetName().Version;
+                uppdateringFinnsToolStripMenuItem.Visible = current < latest;
+            }
+        }
+
+        // Find the text after "Senaste version: " in the page body, or null if not found
+        private static async Task<string> getVersionFromPageAsync(HttpClient client, string url)
+        {
+            string page = await getStringOrNullAsync(client, url);
+            if (page == null) return null;
+
+            //Find Body (we don't want to find version in Meta data)
+            int i = page.IndexOf("<body", StringComparison.OrdinalIgnoreCase);
+            if (i < 0) return null;
+
+            const string marker = "Senaste version: ";
+            i = page.IndexOf(marker, i, StringComparison.Ordinal);
+            if (i < 0) return null;
+            i += marker.Length;
+
+            int end = page.IndexOf('<', i);
+            if (end < 0) return null;
+            return page.Substring(i, end - i);
+        }
+
+        private static async Task<string> getStringOrNullAsync(HttpClient client, string url)
+        {
+            try
+            {
+                return await client.GetStringAsync(url);
+            }
+            catch (Exception)
+            {
+                return null; // DNS errors, timeouts, HTTP errors, etc.
+            }
+        }
+        
         // Load settings from config-file
         private void loadSettings()
         {
@@ -1051,8 +1028,14 @@ namespace SkatersMusicPlayer
         private void manualToolStripMenuItem_Click(object sender, EventArgs e)
         {
             logger.Trace("ManualToolStripMenuItem_Click");
-            string manual = System.IO.Path.Combine(AppContext.BaseDirectory, "SkatersMusicPlayer Manual.pdf");
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(manual) { UseShellExecute = true });
+            string manual = Path.Combine(AppContext.BaseDirectory, "SkatersMusicPlayer Manual.pdf");
+            if (!File.Exists(manual))
+            {
+                MessageBox.Show("Manualen hittades inte:\n" + manual, "Fel", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            // OpenUrlInBrowser has its own try/catch, so a failure here never closes the program
+            OpenUrlInBrowser(manual);
         }
 
         private static async Task<bool> IsUrlReachableAsync(HttpClient client, string url)
