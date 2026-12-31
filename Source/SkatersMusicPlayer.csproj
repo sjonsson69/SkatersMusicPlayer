@@ -28,7 +28,7 @@
     <PackageReference Include="NLog" Version="6.2.2" />
     <PackageReference Include="NLog.Targets.Loggly" Version="4.8.63" />
     <PackageReference Include="NLog.Targets.Syslog" Version="7.0.0" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.1" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.16" />
     <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119.0" />
   </ItemGroup>
 
