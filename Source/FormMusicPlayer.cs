@@ -138,6 +138,7 @@ namespace SkatersMusicPlayer
 
 
             loadSettings();
+            loadBreakAndWarmupMusic();
 
             loadJsonFile();
         }
@@ -150,6 +151,11 @@ namespace SkatersMusicPlayer
             numericUpDownPause.Value = settings.pauseMusicDelay;
             volumeSliderPause.Volume = settings.pauseVolume;
 
+            enableButtons();
+        }
+
+        private void loadBreakAndWarmupMusic()
+        {
             // Load music folders for Warmup music and Break music
             loadMusicFolder(settings.warmupMusicDirectory, true, listViewWarmupMusic);
             loadMusicFolder(settings.breakMusicDirectory, true, listViewBreakMusic);
@@ -167,8 +173,6 @@ namespace SkatersMusicPlayer
                 groupBoxWarmupMusic.Visible = false;
                 groupBoxParticipantMusic.Width += groupBoxWarmupMusic.Width + 6;
             }
-
-            enableButtons();
         }
 
 
@@ -989,10 +993,10 @@ namespace SkatersMusicPlayer
                     MessageBox.Show(Properties.Resources.NO_MUSIC_FILES_UNZIPPED, Properties.Resources.CAPTION_NO_FILES_UNZIPPED, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 else
-                if (MessageBox.Show(NumberOfFiles.ToString() + " Music files are now unpacked. You can autoconnect music to participants if you want\n\nDo you want to autoconnect?", Properties.Resources.CAPTION_FILES_UNZIPPED, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                {
-                    autoconnectMusicToParticipantsToolStripMenuItem_Click(sender, e);
-                }
+                    if (MessageBox.Show(NumberOfFiles.ToString() + " Music files are now unpacked. You can autoconnect music to participants if you want\n\nDo you want to autoconnect?", Properties.Resources.CAPTION_FILES_UNZIPPED, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                    {
+                        autoconnectMusicToParticipantsToolStripMenuItem_Click(sender, e);
+                    }
             }
         }
 
